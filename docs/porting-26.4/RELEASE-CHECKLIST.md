@@ -11,13 +11,13 @@
 
 ## 候选资格与公开核对
 
-下列结果以 `U4-PUBLICATION-REPORT.md` 的最终记录为准。
+最终时间、Commit、Tag、工作流及下载地址见 [U4 发布报告](U4-PUBLICATION-REPORT.md)。
 
-- 同一候选 Commit 的 GitHub CI 全绿，Release Preflight 为 READY，报告包含 39 项通过和产物哈希。
-- 对候选 JAR 核对文件名、SHA-256、版本、`~26.4`、客户端范围、三个 Mixin、GPLv3 LICENSE 与 NOTICE、第三方和探针隔离。
-- 将候选条目与维护者确认的 U2 测试 JAR 比对。确立程序内容与配置一致性，明确归档中授权的 NOTICE 文字变更和可验证的文本换行差异。
-- 用候选 JAR 实际执行 P1/P6，确保不用外部集成即可运行。发布前确认没有已知阻塞性核心问题。
-- 无误后用准确 Commit 创建 Tag。建立 GitHub Pre-release，上传合格 JAR 和校验文件。重新下载公开 JAR，核对 SHA-256、版本、链接和双语兼容性说明。
+- [x] 同一候选 Commit 的 GitHub CI 全绿，Release Preflight 为 READY，报告包含 39 项通过和产物哈希。
+- [x] 候选 JAR 的文件名、SHA-256、版本、`~26.4`、客户端范围、三个 Mixin、GPLv3 LICENSE 与 NOTICE、第三方和探针隔离核对通过。
+- [x] 与维护者确认的 U2 JAR 逐条目比对，类文件及 Mod 元数据一致，记录 NOTICE 和换行差异。
+- [x] 用远程候选 JAR 通过 P1/P6、重启和小窗口复验，未发现阻塞性核心问题。
+- [x] Tag 指向验收 Commit，GitHub Pre-release 已公开。重新下载公开 JAR 核对 SHA-256，并检查版本、链接和双语兼容性说明。
 
 ## 后续维护
 
