@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.19.3'
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
 }
 
 sourceSets {
@@ -67,13 +67,13 @@ loom {
 
     runs {
         client {
-            runDir = "runs/mc-26.3-b2.5"
+            runDir = "runs/mc-${project.minecraft_version}-core"
         }
         c1IntegrationClient {
             client()
             displayName = "Visual Keymap C1 Integration Client"
             sourceSet = sourceSets.c1Testmod.name
-            runDirectory = file("runs/mc-26.3-c1")
+            runDirectory = file("runs/mc-${project.minecraft_version}-c1")
             systemProperties.put("visualkeymap.c1.stage", providers.gradleProperty("c1Stage").orElse("apply"))
             systemProperties.put("visualkeymap.c1.snapshot", providers.gradleProperty("c1Snapshot").orElse(
                     file("test-fixtures/porting-26.3/snapshots/real-26.2-malilib-v1.json").absolutePath
@@ -84,7 +84,7 @@ loom {
             client()
             displayName = "Visual Keymap Client without MaLiLib"
             sourceSet = sourceSets.optionalDependencyTestmod.name
-            runDirectory = file("runs/mc-26.3-c1-no-malilib")
+            runDirectory = file("runs/mc-${project.minecraft_version}-c1-no-malilib")
             systemProperties.put("visualkeymap.optional.expectMalilib", "false")
             systemProperties.put("visualkeymap.optional.expectTweakeroo", "false")
             systemProperties.put("visualkeymap.optional.expectCommandkeys", "true")
@@ -95,7 +95,7 @@ loom {
             client()
             displayName = "Visual Keymap C2 Integration Client"
             sourceSet = sourceSets.c2Testmod.name
-            runDirectory = file("runs/mc-26.3-c2")
+            runDirectory = file("runs/mc-${project.minecraft_version}-c2")
             systemProperties.put("visualkeymap.c2.stage", providers.gradleProperty("c2Stage").orElse("dependency"))
             generateRunConfig = false
         }
@@ -103,7 +103,7 @@ loom {
             client()
             displayName = "Visual Keymap Client without CommandKeys"
             sourceSet = sourceSets.optionalDependencyTestmod.name
-            runDirectory = file("runs/mc-26.3-c2-no-commandkeys")
+            runDirectory = file("runs/mc-${project.minecraft_version}-c2-no-commandkeys")
             systemProperties.put("visualkeymap.optional.expectMalilib", "true")
             systemProperties.put("visualkeymap.optional.expectTweakeroo", "true")
             systemProperties.put("visualkeymap.optional.expectCommandkeys", "false")
@@ -114,14 +114,14 @@ loom {
             client()
             displayName = "Visual Keymap C3-A Mod Menu Client"
             sourceSet = sourceSets.c3aTestmod.name
-            runDirectory = file("runs/mc-26.3-c3a-modmenu")
+            runDirectory = file("runs/mc-${project.minecraft_version}-c3a-modmenu")
             generateRunConfig = false
         }
         noModMenuClient {
             client()
             displayName = "Visual Keymap Client without Mod Menu"
             sourceSet = sourceSets.optionalDependencyTestmod.name
-            runDirectory = file("runs/mc-26.3-c3a-no-modmenu")
+            runDirectory = file("runs/mc-${project.minecraft_version}-c3a-no-modmenu")
             systemProperties.put("visualkeymap.optional.expectMalilib", "true")
             systemProperties.put("visualkeymap.optional.expectTweakeroo", "true")
             systemProperties.put("visualkeymap.optional.expectCommandkeys", "true")
@@ -132,7 +132,7 @@ loom {
             client()
             displayName = "Visual Keymap C3-B API Client"
             sourceSet = sourceSets.c3bTestmod.name
-            runDirectory = file("runs/mc-26.3-c3b-api")
+            runDirectory = file("runs/mc-${project.minecraft_version}-c3b-api")
             systemProperties.put("visualkeymap.c3.manual", providers.gradleProperty("c3Manual").orElse("false"))
             generateRunConfig = false
         }
@@ -153,17 +153,16 @@ repositories {
     // Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
     // See https://docs.gradle.org/current/userguide/declaring_repositories.html
     // for more information about repositories.
-    maven { url = "https://jitpack.io" }
-    maven {url = "https://masa.dy.fi/maven/sakura-ryoko" }
-    maven { url = "https://maven.terraformersmc.com/releases/" }
-    maven {url = "https://maven.fallenbreath.me/releases" }
-    maven { url = "https://api.modrinth.com/maven" }
+    maven {
+        url = "https://maven.terraformersmc.com/releases/"
+        content { includeGroup "com.terraformersmc" }
+    }
     exclusiveContent {
         forRepository {
-            maven { url = "https://cursemaven.com" }
+            maven { url = "https://api.modrinth.com/maven" }
         }
         filter {
-            includeGroup "curse.maven"
+            includeGroup "maven.modrinth"
         }
     }
 }
@@ -176,20 +175,8 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
     compileOnly "maven.modrinth:malilib:${project.malilib_version}"
-    compileOnly "curse.maven:commandkeys-873388:${project.commandkeys_curse_file_id}"
+    compileOnly "maven.modrinth:commandkeys:${project.commandkeys_modrinth_version}"
     compileOnly "com.terraformersmc:modmenu:${project.mod_menu_version}"
-
-    if (!providers.gradleProperty("excludeMaLiLibRuntime").isPresent()) {
-        runtimeOnly "maven.modrinth:malilib:${project.malilib_version}"
-        // C1 development runtime provider; runtimeOnly keeps it out of the published mod JAR.
-        runtimeOnly "maven.modrinth:tweakeroo:${project.tweakeroo_test_version}"
-    }
-    if (!providers.gradleProperty("excludeCommandKeysRuntime").isPresent()) {
-        runtimeOnly "curse.maven:commandkeys-873388:${project.commandkeys_curse_file_id}"
-    }
-    if (!providers.gradleProperty("excludeModMenuRuntime").isPresent()) {
-        runtimeOnly "com.terraformersmc:modmenu:${project.mod_menu_version}"
-    }
 
     testImplementation platform("org.junit:junit-bom:5.13.4")
     testImplementation "org.junit.jupiter:junit-jupiter"

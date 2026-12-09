@@ -1,0 +1,86 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
+}
+
+def profile = providers.gradleProperty('coreProfile').orElse('P1').get()
+if (!(profile in ['P1', 'P6'])) {
+    throw new GradleException("Unsupported core profile: ${profile}")
+}
+
+def backend = providers.gradleProperty('coreBackend').orElse('default').get()
+if (!(backend in ['default', 'opengl', 'vulkan'])) {
+    throw new GradleException("Unsupported graphics backend: ${backend}")
+}
+def smallWindow = providers.gradleProperty('coreSmallWindow').orElse('false').get().toBoolean()
+def restart = providers.gradleProperty('coreRestart').orElse('false').get().toBoolean()
+def manual = providers.gradleProperty('coreManual').orElse('false').get().toBoolean()
+def runSuffix = manual ? '-manual' : smallWindow ? '-small' : ''
+def runDirectory = "runs/${profile.toLowerCase(Locale.ROOT)}-${backend}${runSuffix}"
+def resultSuffix = restart ? '-restart' : smallWindow ? '-small-window' : ''
+def resultFile = file("${runDirectory}/core-production-smoke${resultSuffix}.txt")
+
+def repositoryRoot = file('../../..')
+def pins = new Properties()
+new File(repositoryRoot, 'gradle.properties').withInputStream { pins.load(it) }
+def jarName = "${pins.archives_base_name}-${pins.minecraft_version}-${pins.mod_version}.jar"
+def productionJar = file(providers.gradleProperty('coreJar').getOrElse(new File(repositoryRoot, "build/libs/${jarName}").path))
+if (!productionJar.isFile()) {
+    throw new GradleException("Build the production JAR first: ${productionJar}")
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${pins.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${pins.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${pins.fabric_version}"
+    compileOnly files(productionJar)
+    runtimeOnly files(productionJar)
+}
+
+loom {
+    runs {
+        client {
+            runDir = runDirectory
+            systemProperties.put('visualkeymap.core.profile', profile)
+            systemProperties.put('visualkeymap.core.jar', productionJar.absolutePath)
+            systemProperties.put('visualkeymap.core.fixtures', new File(repositoryRoot, 'test-fixtures/porting-26.3').absolutePath)
+            systemProperties.put('visualkeymap.core.invalidFixture', new File(repositoryRoot,
+                    'src/test/resources/dev/xef2/visualkeymap/invalid-user-input.json').absolutePath)
+            systemProperties.put('visualkeymap.core.smallWindow', smallWindow.toString())
+            systemProperties.put('visualkeymap.core.restart', restart.toString())
+            systemProperties.put('visualkeymap.core.manual', manual.toString())
+            if (backend != 'default') {
+                programArg '--graphicsBackend'
+                programArg backend
+            }
+            generateRunConfig = false
+        }
+    }
+}
+
+if (!manual) {
+    tasks.named('runClient') {
+        long startTime
+        doFirst { startTime = System.currentTimeMillis() }
+        doLast {
+            if (!resultFile.isFile() || resultFile.lastModified() < startTime ||
+                    !resultFile.readLines('UTF-8').first().startsWith('status=PASS,')) {
+                throw new GradleException("Production smoke did not pass: ${resultFile}")
+            }
+        }
+    }
+}
+
+processResources {
+    inputs.property 'coreProfile', profile
+    def entrypoints = profile == 'P6'
+            ? '["dev.xef2.visualkeymap.coresmoke.ThrowingProvider", "dev.xef2.visualkeymap.coresmoke.CoreProvider"]'
+            : '[]'
+    filesMatching('fabric.mod.json') {
+        filter { line -> line.replace('"__CORE_PROVIDERS__"', entrypoints) }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release.set(25)
+}

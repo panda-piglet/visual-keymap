@@ -155,21 +155,21 @@ public class KeybindsListWidget extends ContainerObjectSelectionList<KeybindsLis
         }
 
         @Override
-        public void extractContent(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float f) {
+        public void extractContent(@NotNull GuiGraphicsExtractor graphics, boolean hovered) {
             int y = this.getContentY() - 2;
 
             int resetX = KeybindsListWidget.this.scrollBarX() - this.resetButton.getWidth() - 10;
             this.resetButton.setPosition(resetX, y);
-            this.resetButton.extractRenderState(graphics, mouseX, mouseY, f);
+            this.resetButton.extractRenderState(graphics);
 
             int editX = resetX - 5 - this.editButton.getWidth();
             this.editButton.setPosition(editX, y);
-            this.editButton.extractRenderState(graphics, mouseX, mouseY, f);
+            this.editButton.extractRenderState(graphics);
 
             int textX = this.getContentX();
             this.nameWidget.setPosition(textX, y);
             this.nameWidget.setMaxWidth(editX - textX - 5);
-            this.nameWidget.extractRenderState(graphics, mouseX, mouseY, f);
+            this.nameWidget.extractRenderState(graphics);
         }
 
         @Override

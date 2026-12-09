@@ -185,7 +185,7 @@ public class KeyboardWidget extends AbstractLayout {
         }
 
         @Override
-        protected void extractContents(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractContents(@NotNull GuiGraphicsExtractor graphics) {
             int borderColor;
             if (sharedData.selectedKeyCode != null && sharedData.selectedKeyCode == this.canonicalCode) {
                 borderColor = CommonColors.WHITE;

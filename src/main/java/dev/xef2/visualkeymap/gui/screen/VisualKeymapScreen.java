@@ -16,8 +16,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Options;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.layouts.LinearLayout;
@@ -163,12 +166,62 @@ public class VisualKeymapScreen extends OptionsSubScreen {
     }
 
     private static AlertScreen createImportErrorScreen(Runnable closeAction, Component title, Component message) {
-        return new AlertScreen(closeAction, title, message) {
-            @Override
-            public void onClose() {
-                closeAction.run();
+        return new ImportErrorScreen(closeAction, title, message);
+    }
+
+    private static final class ImportErrorScreen extends AlertScreen {
+        private static final int TITLE_Y = 16;
+        private static final int MESSAGE_Y = 32;
+        private static final int LINE_HEIGHT = 9;
+
+        private final Runnable closeAction;
+        private final Component message;
+        private MultiLineLabel compactMessage = MultiLineLabel.EMPTY;
+        private Button backButton;
+
+        private ImportErrorScreen(Runnable closeAction, Component title, Component message) {
+            super(closeAction, title, message);
+            this.closeAction = closeAction;
+            this.message = message;
+        }
+
+        @Override
+        protected void init() {
+            if (!this.needsCompactLayout()) {
+                super.init();
+                return;
             }
-        };
+
+            int buttonY = this.height - 24;
+            int buttonWidth = Math.min(150, this.width - 10);
+            int maxLines = Math.max(1, (buttonY - MESSAGE_Y) / LINE_HEIGHT);
+            this.compactMessage = MultiLineLabel.create(this.font, this.width - 20, maxLines, this.message);
+            this.backButton = this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, _ -> this.onClose())
+                    .bounds((this.width - buttonWidth) / 2, buttonY, buttonWidth, 20).build());
+        }
+
+        @Override
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
+            if (!this.needsCompactLayout()) {
+                super.extractRenderState(graphics);
+                return;
+            }
+
+            this.backButton.extractRenderState(graphics);
+            graphics.centeredText(this.font, this.title, this.width / 2, TITLE_Y, -1);
+            this.compactMessage.visitLines(TextAlignment.CENTER, this.width / 2, MESSAGE_Y,
+                    LINE_HEIGHT, graphics.textRenderer());
+        }
+
+        private boolean needsCompactLayout() {
+            // AlertScreen uses these bounds for its button; 26.4's Math.clamp rejects inverted bounds.
+            return this.height / 6 + 96 > this.height - 24;
+        }
+
+        @Override
+        public void onClose() {
+            this.closeAction.run();
+        }
     }
 
     private boolean consumeRemovalSave() {

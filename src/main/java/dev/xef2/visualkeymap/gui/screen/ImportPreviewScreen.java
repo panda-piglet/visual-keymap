@@ -189,22 +189,22 @@ public class ImportPreviewScreen extends OptionsSubScreen {
             }
 
             @Override
-            public void extractContent(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float f) {
+            public void extractContent(@NotNull GuiGraphicsExtractor graphics, boolean hovered) {
                 int y = this.getContentY();
 
                 this.checkbox.setX(this.getContentX());
                 this.checkbox.setY(y + (ENTRY_HEIGHT - this.checkbox.getHeight()) / 2);
-                this.checkbox.extractRenderState(graphics, mouseX, mouseY, f);
+                this.checkbox.extractRenderState(graphics);
 
                 int nameX = this.getContentX() + 24;
                 this.nameWidget.setPosition(nameX, y);
                 this.nameWidget.setMaxWidth(ImportListWidget.this.getRowWidth() / 2 - 24);
-                this.nameWidget.extractRenderState(graphics, mouseX, mouseY, f);
+                this.nameWidget.extractRenderState(graphics);
 
                 int changeX = nameX + ImportListWidget.this.getRowWidth() / 2;
                 this.changeWidget.setPosition(changeX, y);
                 this.changeWidget.setMaxWidth(ImportListWidget.this.getRowWidth() / 2 - 10);
-                this.changeWidget.extractRenderState(graphics, mouseX, mouseY, f);
+                this.changeWidget.extractRenderState(graphics);
             }
 
             @Override
