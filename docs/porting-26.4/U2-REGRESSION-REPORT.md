@@ -1,6 +1,13 @@
 # U2 核心回归测试报告
 
-**结论**　26.4 核心自动回归通过。最终成品在 P1、P6、P1 重启和强制 Unicode 小窗口场景通过。设备操作、SDL 原生文件选择等人工用例仍待验收，MaLiLib、CommandKeys 和 Mod Menu 的运行时验收留待 U3。
+**结论**　26.4 核心自动回归通过。U2 成品在 P1、P6、P1 重启和强制 Unicode 小窗口场景通过。U4 阶段已收到维护者的人工回归汇总。可选集成和 macOS 专属输入继续暂缓。
+
+## U4 维护者人工反馈
+
+- 维护者确认人工回归整体功能正常，导入和导出正常，使用 Xaero 地图模组的真实第三方热键场景测试正常。
+- 维护者确认人工回归和 Xaero 测试使用了下文的 U2 成品 JAR，SHA-256 为 `c1993df3a6a2600bcbd7036c53949ab31ac6ace8af54c22c7c9695315073514e`。
+- MaLiLib 尚未更新。一至两周是维护者估计。其他第三方集成尚未验证，Xaero 反馈只对应其实际热键场景。缺少设备，未测试 macOS 专属输入。
+- 上述记录为汇总反馈，未提供逐项断言、截图或日志。更细项目沿用既有自动证据与覆盖范围。 [发布测试证据矩阵](TEST-EVIDENCE-MATRIX.md)
 
 ## 成品与隔离环境
 
@@ -18,7 +25,7 @@
 | 单元测试 | 39/39 通过，0 失败、0 错误、0 跳过。保留 BUG-01、BUG-02、归一化表、版本 1 匹配和历史文件的原有断言。 |
 | 客户端启动 | 五次独立运行均越过启动遮罩并产生当次 PASS 文件。日志无 `InvalidMixin`、`InjectionError`、`NoClassDefFoundError` 或 `LinkageError`。测试账号的 Realms/Signaling 401 与 Windows 性能计数器警告出现后，正常继续到探针和退出。 |
 | 实际功能 | 在正在运行的正式客户端内调用界面按钮、键盘和鼠标处理器，观察真实 render loop 的 hover，检查预览选择、成品导入导出及磁盘持久化。具体边界见下文。 |
-| 需要人工验证 | 实体设备的输入、真实 SDL 文件选择与取消、非 US 键盘的系统布局、macOS Caps Lock、Shift + 滚轮、旁白和视觉细节。 [维护者清单](MANUAL-REGRESSION-CHECKLIST.md) |
+| 人工验收证据 | 维护者已反馈整体功能、导入导出和 Xaero 热键正常。实体输入、原生对话框取消、键盘布局、旁白和其他视觉细节缺少逐项结果。macOS 项目因缺设备未执行。 [维护者清单](MANUAL-REGRESSION-CHECKLIST.md) |
 | 因依赖暂缓 | P2/P4 的 Mod Menu 与 CommandKeys 候选版运行时验证，P3 的 MaLiLib/Tweakeroo，以及需要所有三项集成的完整 P5。 |
 
 ## 成品运行矩阵
@@ -63,4 +70,4 @@ $flags = @('runClient','--offline','--no-daemon','--no-problems-report','--conso
 
 ## 后续审查
 
-维护者先审核核心差异、Loom 1.19.7 升级与最小尺寸修复，再按清单确认设备和平台覆盖。U3 需决定是否用两项 RC 集成候选进行资格验收，以及在取得兼容 MaLiLib/Tweakeroo 后执行 P3/P5。正式发布和 Release Preflight 的版本更新仍属后续工作。
+维护者批准以有限兼容范围先行发布。可选运行时范围和 macOS 继续按 [26.4 发布验收清单](RELEASE-CHECKLIST.md) 跟踪。

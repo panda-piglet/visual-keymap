@@ -1,6 +1,13 @@
 # Changelog
 
-All notable changes to the community-maintained Minecraft 26.3 port are documented here.
+All notable changes to the community-maintained Minecraft ports are documented here.
+
+## 1.4.1-community-beta.1 — Minecraft 26.4 Community Beta 1
+
+- Ported the core GUI and client to Minecraft 26.4 with Java 25, Fabric Loader 0.20.1 and Fabric API 0.169.2+26.4.
+- Fixed the snapshot import error screen at small GUI sizes with Force Unicode Font enabled.
+- Preserved the canonical keycode table, version 1 snapshot format and matching, and external Provider API.
+- The maintainer tested the core workflow, import/export, and a Xaero map hotkey scenario. Optional integration and macOS-specific tests remain pending. [Compatibility and known issues](docs/porting-26.4/COMPATIBILITY.md)
 
 ## 1.4.1-community-beta.1 — Minecraft 26.3 Community Beta 1
 

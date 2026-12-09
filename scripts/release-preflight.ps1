@@ -3,9 +3,10 @@ param(
     [string]$Repository = $env:GITHUB_REPOSITORY,
     [string]$Commit = '',
     [string]$BuildResult = 'success',
-    [string]$ExpectedMinecraftVersion = '26.3',
+    [string]$ExpectedMinecraftVersion = '26.4',
     [string]$ExpectedModVersion = '1.4.1-community-beta.1',
-    [string]$ReportDirectory = 'build/release-preflight'
+    [string]$BuildDirectory = 'build',
+    [string]$ReportDirectory = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -14,7 +15,13 @@ Set-Location -LiteralPath $root
 $isWindowsPlatform = $env:OS -eq 'Windows_NT'
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
-if (-not [System.IO.Path]::IsPathRooted($ReportDirectory)) {
+if (-not [System.IO.Path]::IsPathRooted($BuildDirectory)) {
+    $BuildDirectory = Join-Path $root $BuildDirectory
+}
+if ([string]::IsNullOrWhiteSpace($ReportDirectory)) {
+    $ReportDirectory = Join-Path $BuildDirectory 'release-preflight'
+}
+elseif (-not [System.IO.Path]::IsPathRooted($ReportDirectory)) {
     $ReportDirectory = Join-Path $root $ReportDirectory
 }
 New-Item -ItemType Directory -Force -Path $ReportDirectory | Out-Null
@@ -68,8 +75,9 @@ function Get-StreamSha256 {
     }
 }
 
+$checkedOutCommit = (git rev-parse HEAD | Out-String).Trim()
 if ([string]::IsNullOrWhiteSpace($Commit)) {
-    $Commit = (git rev-parse HEAD).Trim()
+    $Commit = $checkedOutCommit
 }
 if ([string]::IsNullOrWhiteSpace($Repository)) {
     $Repository = '(local checkout)'
@@ -84,6 +92,9 @@ $actualFabricVersion = [string]$properties['fabric_version']
 Add-Check -Name 'Gradle build and tests' `
     -Passed ($BuildResult -eq 'success') `
     -Details "Build step outcome: $BuildResult"
+Add-Check -Name 'Requested source commit' `
+    -Passed ($checkedOutCommit -match '^[0-9a-f]{40}$' -and $checkedOutCommit -eq $Commit) `
+    -Details "Requested $Commit; checked out $checkedOutCommit"
 Add-Check -Name 'Minecraft target version' `
     -Passed ($actualMinecraftVersion -eq $ExpectedMinecraftVersion) `
     -Details "Expected $ExpectedMinecraftVersion; gradle.properties has $actualMinecraftVersion"
@@ -91,8 +102,33 @@ Add-Check -Name 'Planned mod version' `
     -Passed ($actualModVersion -eq $ExpectedModVersion) `
     -Details "Expected $ExpectedModVersion; gradle.properties has $actualModVersion"
 
+$testResults = @(Get-ChildItem -LiteralPath (Join-Path $BuildDirectory 'test-results/test') `
+    -Filter 'TEST-*.xml' -File -ErrorAction SilentlyContinue)
+$testCounts = @{ tests = 0; failures = 0; errors = 0; skipped = 0 }
+$malformedResults = [System.Collections.Generic.List[string]]::new()
+foreach ($result in $testResults) {
+    try {
+        $xml = [System.Xml.XmlDocument]::new()
+        $xml.Load($result.FullName)
+        if ($xml.DocumentElement.LocalName -ne 'testsuite') {
+            throw "Expected JUnit testsuite"
+        }
+        foreach ($key in @('tests', 'failures', 'errors', 'skipped')) {
+            $testCounts[$key] += [int]::Parse($xml.DocumentElement.GetAttribute($key))
+        }
+    }
+    catch {
+        $malformedResults.Add($result.Name)
+    }
+}
+$testSummary = "$($testCounts.tests) tests, $($testCounts.failures) failed, $($testCounts.errors) errors, $($testCounts.skipped) skipped"
+Add-Check -Name '39 JUnit tests passed' `
+    -Passed ($testCounts.tests -eq 39 -and $testCounts.failures -eq 0 -and $testCounts.errors -eq 0 -and
+        $testCounts.skipped -eq 0 -and $malformedResults.Count -eq 0) `
+    -Details "$testSummary across $($testResults.Count) suites; unreadable: $($malformedResults.Count)"
+
 $productionJars = @(
-    Get-ChildItem -LiteralPath (Join-Path $root 'build/libs') -Filter '*.jar' -File -ErrorAction SilentlyContinue |
+    Get-ChildItem -LiteralPath (Join-Path $BuildDirectory 'libs') -Filter '*.jar' -File -ErrorAction SilentlyContinue |
         Where-Object { $_.Name -notmatch '-(sources|dev|javadoc)\.jar$' }
 )
 Add-Check -Name 'Single production JAR' `
@@ -100,12 +136,18 @@ Add-Check -Name 'Single production JAR' `
     -Details "Found $($productionJars.Count) production JAR(s)"
 
 $jar = if ($productionJars.Count -eq 1) { $productionJars[0] } else { $null }
+$expectedJarName = "visual-keymap-$ExpectedMinecraftVersion-$ExpectedModVersion.jar"
+Add-Check -Name 'Production JAR name' `
+    -Passed ($null -ne $jar -and $jar.Name -eq $expectedJarName) `
+    -Details "Expected $expectedJarName; found $($jar.Name)"
 $jarHash = ''
 $jarSize = 0
 $jarRelativePath = ''
 $jarMetadataVersion = ''
 $jarMinecraftConstraint = ''
 $jarEntries = @()
+$metadataIsolated = $false
+$mixinsMatch = $false
 
 if ($null -ne $jar) {
     $jarHash = (Get-FileHash -LiteralPath $jar.FullName -Algorithm SHA256).Hash.ToUpperInvariant()
@@ -144,6 +186,25 @@ if ($null -ne $jar) {
             Add-Check -Name 'JAR Minecraft dependency' `
                 -Passed ($jarMinecraftConstraint -eq "~$ExpectedMinecraftVersion") `
                 -Details "Expected ~$ExpectedMinecraftVersion; JAR metadata has $jarMinecraftConstraint"
+            $dependencyIds = @($fabricMetadata.depends.PSObject.Properties.Name | Sort-Object)
+            $metadataIsolated = $fabricMetadata.id -eq 'visual-keymap' -and
+                $fabricMetadata.environment -eq 'client' -and
+                ($dependencyIds -join ',') -eq 'fabric-api,fabricloader,minecraft' -and
+                $fabricMetadata.depends.fabricloader -eq ">=$actualLoaderVersion" -and
+                -not $fabricMetadata.jars
+            $mixinEntry = $archive.GetEntry('visual-keymap.mixins.json')
+            if (($fabricMetadata.mixins -join ',') -eq 'visual-keymap.mixins.json' -and $null -ne $mixinEntry) {
+                $reader = [System.IO.StreamReader]::new($mixinEntry.Open())
+                try {
+                    $mixin = $reader.ReadToEnd() | ConvertFrom-Json
+                    $mixinsMatch = $mixin.required -eq $true -and $mixin.compatibilityLevel -eq 'JAVA_25' -and
+                        $mixin.injectors.defaultRequire -eq 1 -and
+                        ($mixin.client -join ',') -eq 'ControlsScreenMixin,HeaderAndFooterLayoutAccessor,KeyMappingAccessor'
+                }
+                finally {
+                    $reader.Dispose()
+                }
+            }
         }
 
         $licenseEntry = $archive.GetEntry('META-INF/LICENSE')
@@ -197,8 +258,8 @@ if ($null -ne $jar) {
 
     $nestedJars = @($jarEntries | Where-Object { $_ -match '\.jar$' })
     $testEntries = @($jarEntries | Where-Object {
-        $_ -match '(^|/)(test|tests|testmod)/' -or
-        $_ -match '(SelfTest|TestProvider|Phase4ProductionSmoke|ThrowingProvider)'
+        $_ -match '(^|/)(test|tests|testmod|coresmoke|phase4|c[123][a-z]?test)/' -or
+        $_ -match '(SelfTest|TestProvider|CoreProductionSmoke|Phase4ProductionSmoke|ThrowingProvider)'
     })
 
     Add-Check -Name 'No nested third-party JARs' `
@@ -217,6 +278,15 @@ else {
     Add-Check -Name 'No nested third-party JARs' -Passed $false -Details 'No unique production JAR to inspect'
     Add-Check -Name 'No test probes in production JAR' -Passed $false -Details 'No unique production JAR to inspect'
 }
+
+Add-Check -Name 'Client metadata and required dependency isolation' -Passed $metadataIsolated `
+    -Details 'Only Minecraft, Fabric Loader and Fabric API are required. No nested metadata JAR declarations.'
+$foreignClasses = @($jarEntries | Where-Object { $_ -like '*.class' -and $_ -notlike 'dev/xef2/visualkeymap/*' })
+Add-Check -Name 'No bundled external classes' `
+    -Passed ($null -ne $jar -and $foreignClasses.Count -eq 0) `
+    -Details "Found $($foreignClasses.Count) external class entry/entries"
+Add-Check -Name 'Three required Java 25 client Mixins' -Passed $mixinsMatch `
+    -Details 'ControlsScreenMixin, HeaderAndFooterLayoutAccessor, KeyMappingAccessor'
 
 if ($isWindowsPlatform) {
     $javaInfo = (& cmd.exe /d /c 'java -version 2>&1' | Out-String).Trim()
@@ -264,6 +334,7 @@ $metadata = @(
     "Actual JAR mod version: $jarMetadataVersion"
     "Fabric Loader version: $actualLoaderVersion"
     "Fabric API version: $actualFabricVersion"
+    "JUnit: $testSummary"
     "JAR file: $($jar.Name)"
     "JAR size: $jarSize"
     "JAR SHA-256: $jarHash"
@@ -304,7 +375,7 @@ $verification.Add('')
 $verification.Add('## Tests')
 $verification.Add('')
 if ($BuildResult -eq 'success') {
-    $verification.Add('- `clean test build` completed successfully; Gradle executed the configured JUnit test task.')
+    $verification.Add(('- Gradle `clean test build` succeeded. JUnit XML: {0}.' -f $testSummary))
 }
 else {
     $verification.Add("- Build/test step did not succeed (outcome: ``$BuildResult``).")
