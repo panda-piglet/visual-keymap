@@ -2,11 +2,11 @@
 
 [English](../README.md) | 简体中文
 
-> **非官方社区维护 Fork。** Visual Keymap 由 [XeF2](https://github.com/USTC-XeF2) 原创。此分支维护 **Minecraft 26.4** 的社区移植版。原项目资料见[上游仓库](https://github.com/USTC-XeF2/visual-keymap)。
+> **非官方社区维护 Fork。** Visual Keymap 由 [XeF2](https://github.com/USTC-XeF2) 原创。此分支维护 **Minecraft 26.4 和 26.4.1** 的社区移植版。原项目资料见[上游仓库](https://github.com/USTC-XeF2/visual-keymap)。
 
 ## 下载
 
-**Minecraft 26.4 Fabric**　[Community Beta 1](https://github.com/panda-piglet/visual-keymap/releases/tag/v1.4.1-26.4-community-beta.1)。
+**Minecraft 26.4 / 26.4.1 Fabric**　[Community Beta 1](https://github.com/panda-piglet/visual-keymap/releases/tag/v1.4.1-26.4-community-beta.1)。原下载件已通过 26.4.1 核心客户端验证。
 
 这是兼容验证范围有限的 GitHub **Pre-release（预发布版）**。使用 Minecraft 26.3 的玩家可下载 [26.3 Community Beta 1](https://github.com/panda-piglet/visual-keymap/releases/tag/v1.4.1-26.3-community-beta.1)。
 
@@ -24,15 +24,17 @@ Visual Keymap 可以在可视化键盘布局中显示当前绑定的键位，并
 
 必需：
 
-- Minecraft 26.4 正式版
+- Minecraft 26.4 或 26.4.1 正式版
 - Fabric
 - Java 25
 - Fabric Loader 0.20.1 或更新的兼容版本
-- 适用于 Minecraft 26.4 的 Fabric API（已使用 `0.169.2+26.4` 测试）
+- 适用于所用 Minecraft 版本的 Fabric API（26.4 使用 `0.169.2+26.4`，26.4.1 使用 `0.170.1+26.4.1` 完成测试）
 
 安装 Fabric Loader 和 Fabric API，然后将 `visual-keymap-26.4-1.4.1-community-beta.1.jar` 放入客户端的 `mods` 目录。
 
 维护者已测试核心功能、导入导出以及一个 Xaero 地图模组的真实热键场景。MaLiLib/Tweakeroo、CommandKeys、Mod Menu、全部可选 Provider 共存和 macOS 专属输入仍待验证。核心功能可独立运行。 [兼容性说明](porting-26.4/COMPATIBILITY.md)
+
+26.4.1 已使用公开发布的 JAR 验证核心功能与外部 Provider API。此前的维护者人工回归和 Xaero 热键测试是在 26.4 上进行的。 [26.4.1 兼容性报告](porting-26.4/26.4.1-COMPATIBILITY-REPORT.md)
 
 ## 社区版改进
 

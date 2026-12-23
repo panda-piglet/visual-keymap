@@ -2,11 +2,11 @@
 
 English | [简体中文](docs/README.zh-CN.md)
 
-> **Unofficial community fork.** Visual Keymap was created by [XeF2](https://github.com/USTC-XeF2). This repository maintains community ports for Minecraft. This branch targets **Minecraft 26.4**. Upstream project information remains available from the [original repository](https://github.com/USTC-XeF2/visual-keymap).
+> **Unofficial community fork.** Visual Keymap was created by [XeF2](https://github.com/USTC-XeF2). This repository maintains community ports for Minecraft. This branch targets **Minecraft 26.4 and 26.4.1**. Upstream project information remains available from the [original repository](https://github.com/USTC-XeF2/visual-keymap).
 
 ## Download
 
-**Minecraft 26.4 Fabric:** [Community Beta 1](https://github.com/panda-piglet/visual-keymap/releases/tag/v1.4.1-26.4-community-beta.1).
+**Minecraft 26.4 / 26.4.1 Fabric:** [Community Beta 1](https://github.com/panda-piglet/visual-keymap/releases/tag/v1.4.1-26.4-community-beta.1). The existing download also supports the 26.4.1 core client.
 
 This build is a **GitHub Pre-release** with limited compatibility coverage. For Minecraft 26.3, see the [26.3 Community Beta 1](https://github.com/panda-piglet/visual-keymap/releases/tag/v1.4.1-26.3-community-beta.1).
 
@@ -24,15 +24,17 @@ Visual Keymap displays currently bound keys on a visual keyboard layout and lets
 
 Required:
 
-- Minecraft 26.4 final release
+- Minecraft 26.4 or 26.4.1 final release
 - Fabric
 - Java 25
 - Fabric Loader 0.20.1 or a newer compatible release
-- Fabric API for Minecraft 26.4 (tested with `0.169.2+26.4`)
+- Fabric API for the installed Minecraft version (tested with `0.169.2+26.4` on 26.4 and `0.170.1+26.4.1` on 26.4.1)
 
 Install Fabric Loader and Fabric API, then place `visual-keymap-26.4-1.4.1-community-beta.1.jar` in the client's `mods` directory.
 
 The maintainer tested the core workflow, import/export and a real hotkey scenario with a Xaero map mod. Runtime validation of the MaLiLib/Tweakeroo, CommandKeys and Mod Menu integrations, the combined optional-provider setup, and macOS-specific input remains pending. This beta runs without the optional integrations. [Compatibility details](docs/porting-26.4/COMPATIBILITY.md)
+
+The 26.4.1 validation covers the published JAR, core features and the external Provider API. The maintainer's earlier manual and Xaero tests were performed on 26.4. [26.4.1 compatibility report (Chinese)](docs/porting-26.4/26.4.1-COMPATIBILITY-REPORT.md)
 
 ## Community edition changes
 

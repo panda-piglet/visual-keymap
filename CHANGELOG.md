@@ -8,6 +8,7 @@ All notable changes to the community-maintained Minecraft ports are documented h
 - Fixed the snapshot import error screen at small GUI sizes with Force Unicode Font enabled.
 - Preserved the canonical keycode table, version 1 snapshot format and matching, and external Provider API.
 - The maintainer tested the core workflow, import/export, and a Xaero map hotkey scenario. Optional integration and macOS-specific tests remain pending. [Compatibility and known issues](docs/porting-26.4/COMPATIBILITY.md)
+- Compatibility update (2026-12-23): the original published JAR passed core and external Provider API regression tests on Minecraft 26.4.1 with Fabric API `0.170.1+26.4.1`. [Validation report (Chinese)](docs/porting-26.4/26.4.1-COMPATIBILITY-REPORT.md)
 
 ## 1.4.1-community-beta.1 — Minecraft 26.3 Community Beta 1
 

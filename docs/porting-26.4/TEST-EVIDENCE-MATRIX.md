@@ -21,3 +21,5 @@
 | macOS 专属输入及其他缺少设备的路径 | 暂缓 | 维护者未进行 macOS 专属测试。其他硬件用例没有新增逐项确认。 |
 
 自动回归记录详见 [U2](U2-REGRESSION-REPORT.md)。GitHub CI、Release Preflight、候选 JAR 与人工测试对象的核对以及公开资产验证由 U4 发布报告记录。
+
+Minecraft 26.4.1 的后续验证单独记录于 [26.4.1 兼容性报告](26.4.1-COMPATIBILITY-REPORT.md)，以上各行保留 26.4 原始验收范围。
